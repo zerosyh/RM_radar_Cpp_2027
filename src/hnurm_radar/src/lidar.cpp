@@ -17,6 +17,7 @@
 #include <cstring>
 #include <cmath>
 #include <deque>
+#include <filesystem>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -364,8 +365,23 @@ class DynamicCloudNode : public rclcpp::Node {
         }
         accumulate_time_     = 3;
         background_threshold_ = lidar_cfg["background_threshold"].as<double>(0.20);
-        std::string map_path = "/home/syh/rm_lidar_2027/HNURM-radar-2026/data/pointclouds/background/RM2025.pcd";
-        loadMap(map_path, 0.1f);
+        std::string scene = cfg["global"]["scene"].as<std::string>("competition");
+        const YAML::Node scene_cfg = cfg["scenes"][scene];
+        std::string background_map_path;
+        if (scene_cfg && scene_cfg["background_map_path"]) {
+            background_map_path = scene_cfg["background_map_path"].as<std::string>();
+        } else if (lidar_cfg["background_map_path"]) {
+            background_map_path = lidar_cfg["background_map_path"].as<std::string>();
+        } else {
+            background_map_path = (scene == "lab")
+                ? "source/pointclouds/background/background.pcd"
+                : "/home/syh/rm_lidar_2027/HNURM-radar-2026/data/pointclouds/background/RM2025.pcd";
+        }
+        std::filesystem::path map_path(background_map_path);
+        if (map_path.is_relative()) map_path = std::filesystem::current_path() / map_path;
+        loadMap(map_path.string(), 0.1f);
+        RCLCPP_INFO(this->get_logger(), "Background scene=%s map=%s",
+                    scene.c_str(), map_path.string().c_str());
         RCLCPP_INFO(this->get_logger(), "Static map loaded: %zu points", map_cloud_->size());
 
         // ---- GPU 背景网格：加载地图后一次性构建 ----

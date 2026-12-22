@@ -55,18 +55,32 @@ include_directories(${MVS_ROOT}/include)
 # 使用 CUDAToolkit
 find_package(CUDAToolkit REQUIRED)
 
-# TensorRT 路径：优先使用环境变量 TENSORRT_DIR，否则使用默认路径
-if(DEFINED ENV{TENSORRT_DIR})
-    set(TENSORRT_DIR $ENV{TENSORRT_DIR})
+# TensorRT 路径：可通过环境变量或 -DTENSORRT_DIR 指定；未指定时搜索系统路径
+set(TENSORRT_DIR "" CACHE PATH "TensorRT 安装目录")
+if(DEFINED ENV{TENSORRT_DIR} AND NOT "$ENV{TENSORRT_DIR}" STREQUAL "")
+    set(TENSORRT_HINT "$ENV{TENSORRT_DIR}")
 else()
-    set(TENSORRT_DIR "/home/syh/TensorRT-10.13.2.6" CACHE PATH "TensorRT 安装目录")
+    set(TENSORRT_HINT "${TENSORRT_DIR}")
 endif()
-set(TENSORRT_INCLUDE_DIR ${TENSORRT_DIR}/include)
-set(TENSORRT_LIB_DIR ${TENSORRT_DIR}/lib)
 
-# 查找 nvinfer 库
-find_library(TENSORRT_LIB nvinfer PATHS ${TENSORRT_LIB_DIR} NO_DEFAULT_PATH REQUIRED)
-find_library(TENSORRT_PLUGIN_LIB nvinfer_plugin PATHS ${TENSORRT_LIB_DIR} NO_DEFAULT_PATH REQUIRED)
+# 查找 TensorRT headers 和 libraries
+find_path(TENSORRT_INCLUDE_DIR NvInfer.h
+  HINTS "${TENSORRT_HINT}"
+  PATH_SUFFIXES include
+)
+find_library(TENSORRT_LIB nvinfer
+  HINTS "${TENSORRT_HINT}"
+  PATH_SUFFIXES lib lib64 lib/x86_64-linux-gnu
+)
+find_library(TENSORRT_PLUGIN_LIB nvinfer_plugin
+  HINTS "${TENSORRT_HINT}"
+  PATH_SUFFIXES lib lib64 lib/x86_64-linux-gnu
+)
+if(NOT TENSORRT_INCLUDE_DIR OR NOT TENSORRT_LIB OR NOT TENSORRT_PLUGIN_LIB)
+  message(FATAL_ERROR
+    "TensorRT was not found. Set TENSORRT_DIR to its installation prefix or configure with -DTENSORRT_DIR=/path/to/TensorRT."
+  )
+endif()
 
 # --------------- 可执行文件 ---------------
 

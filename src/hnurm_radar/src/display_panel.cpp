@@ -8,6 +8,7 @@
 #include <mutex>
 #include <thread>
 #include <chrono>
+#include <filesystem>
 
 using namespace std::chrono_literals;
 
@@ -27,17 +28,12 @@ public:
         map_px_h_ = static_cast<int>(field_h_ * 100);
 
         std::string std_map_rel = scene["std_map"].as<std::string>("source/maps/competition_2026/std_map.png");
-        std::string map_path;
-        if (std_map_rel[0] == '/') {
-            map_path = std_map_rel;
-        } else {
-            auto root = std::string(std::getenv("HOME")) + "/rm_lidar_2027/RM_radar_Cpp_2027";
-            map_path = root + "/" + std_map_rel;
-        }
+        std::filesystem::path map_path(std_map_rel);
+        if (map_path.is_relative()) map_path = std::filesystem::current_path() / map_path;
 
-        map_img_ = cv::imread(map_path);
+        map_img_ = cv::imread(map_path.string());
         if (map_img_.empty()) {
-            RCLCPP_WARN(get_logger(), "无法加载地图: %s，使用空白图", map_path.c_str());
+            RCLCPP_WARN(get_logger(), "无法加载地图: %s，使用空白图", map_path.string().c_str());
             map_img_ = cv::Mat(map_px_h_, map_px_w_, CV_8UC3, cv::Scalar(240, 240, 240));
         } else {
             cv::resize(map_img_, map_img_, cv::Size(map_px_w_, map_px_h_));

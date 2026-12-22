@@ -36,6 +36,7 @@ scenes:
     pfa_map_blue: "source/maps/competition_2026/pfa_map_blue_2025.jpg" # 蓝方视角地图（标定/小地图用）
     pcd_file: "source/pointclouds/registration/map.pcd"               # 点云地图
     downsampled_pcd: "source/pointclouds/registration/map_downsample.pcd"
+    background_map_path: "/home/syh/rm_lidar_2027/HNURM-radar-2026/data/pointclouds/background/RM2025.pcd" # 赛场/rosbag 背景点云
     field_width: 28.0                       # 赛场宽度(m)
     field_height: 15.0                      # 赛场高度(m)
   lab:
@@ -44,6 +45,7 @@ scenes:
     pfa_map: "source/maps/lab/map_2d_cropped.png"        # 实验室透视标定用地图
     pcd_file: "source/pointclouds/registration/lab_pcds.pcd"           # 实验室点云地图
     downsampled_pcd: "source/pointclouds/registration/lab_pcds_downsampled.pcd"  # 实验室降采样点云地图
+    background_map_path: "source/pointclouds/background/background.pcd" # 实验室背景点云
     field_width: 28.0                       # 由标定工具自动更新
     field_height: 15.0                      # 由标定工具自动更新
 
@@ -80,7 +82,6 @@ lidar:
   min_distance: 1 # 去除距离在这个范围以内的接收点云
   max_distance: 40 # 去除距离在这个范围以外的接收点云
   lidar_topic_name: "/livox/lidar" # 点云发布话题名字
-  background_map_path: "source/pointclouds/background/background.pcd" # 背景点云地图路径（相对项目根目录）
   background_threshold: 0.26 # 背景减除阈值（米）
   # GPU 聚类（邻域表 + 原 BFS），输出 map 系簇质心到 lidar_clusters
   cluster_eps: 0.25          # 邻域半径(m)，对齐 T-DT cluster.cpp (0.25/5)
